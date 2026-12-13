@@ -122,6 +122,11 @@ try {
       (k) => document.getElementById("letter").textContent === k,
       key
     );
+    if (/^[A-Z]$/.test(key)) {
+      const caption = await page.locator("#caption").textContent();
+      const animal = await page.locator("#print").getAttribute("alt");
+      assert.equal(caption.trim(), animal.toUpperCase());
+    }
     assert.equal(await page.locator("#layers [aria-pressed=true]").count(), 3);
   }
   const expectPrint = async (key) => {

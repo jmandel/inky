@@ -404,3 +404,36 @@ dd {
 #letter {
   padding-bottom: 0.05em;
 }
+/* The initial belongs to the word. Keep a common baseline even in long names. */
+#caption.word {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  white-space: nowrap;
+  font-size: min(9vw, 16vh, calc(39vw / var(--length)));
+}
+.word #letter {
+  font-size: 1em;
+  margin-right: 0.025em;
+  letter-spacing: -0.045em;
+}
+.word #name {
+  font-size: 0.66em;
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  color: color-mix(in srgb, var(--accent) 72%, var(--dark));
+}
+@media (aspect-ratio > 13/10) {
+  #caption.word {
+    width: 21vw;
+  }
+  #caption.word + #stage {
+    width: 74%;
+    left: 11%;
+  }
+}
+@media (max-aspect-ratio: 13/10) {
+  #caption.word {
+    font-size: min(16vw, 12dvh, calc(145vw / var(--length)));
+  }
+}

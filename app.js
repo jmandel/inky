@@ -29,9 +29,14 @@ function paint(visible = bits) {
     img.src = url;
     if (activeURL) URL.revokeObjectURL(activeURL);
     activeURL = url;
-    img.alt = animals.get(key).description || animals.get(key).name;
+    const { name, description } = animals.get(key);
+    const animal = /^[A-Z]$/.test(key);
+    img.alt = description || name;
+    $("caption").classList.toggle("word", animal);
+    $("caption").style.setProperty("--length", name.length);
+    $("caption").setAttribute("aria-label", name + " · Open print gallery");
     $("letter").textContent = key;
-    $("name").textContent = animals.get(key).name;
+    $("name").textContent = animal ? name.slice(1).toUpperCase() : name;
     document.body.style.setProperty("--accent", shades[1]);
     document.body.style.setProperty("--dark", shades[3]);
   };
