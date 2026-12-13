@@ -11,8 +11,8 @@ Type a letter for an animal or a digit for a carved numeral. The pictures are or
 | Input | Action |
 | --- | --- |
 | A–Z, 0–9 | Pick a print |
-| Left and right arrows, Space, tap the picture, or swipe sideways | Cycle through 15 ink combinations |
-| Up and down arrows or vertical swipe | Move between prints |
+| Space, tap the picture, or swipe sideways | Cycle through 15 ink combinations |
+| Arrow keys, on-screen arrows, or vertical swipe | Move between prints with the same layers selected |
 | Tap a swatch | Toggle one impression. Turning off the last ink restores all four. |
 | Hold a swatch | See just that impression until release |
 | Enter | Toggle fullscreen |

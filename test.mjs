@@ -73,10 +73,10 @@ try {
           items.map((x) => x.getAttribute("aria-pressed")).join("")
         )
     );
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
   }
   assert.equal(combos.size, 15);
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
   for (const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") {
     await page.keyboard.press(key.toLowerCase());
     assert(
@@ -103,6 +103,29 @@ try {
     );
     assert.equal(await page.locator("#layers [aria-pressed=true]").count(), 3);
   }
+  const expectPrint = async (key) => {
+    await page.waitForFunction(
+      (k) => document.getElementById("letter").textContent === k,
+      key,
+      { timeout: 3000 }
+    );
+    assert.deepEqual(
+      await page
+        .locator("#layers button")
+        .evaluateAll((buttons) =>
+          buttons.map((b) => b.getAttribute("aria-pressed"))
+        ),
+      ["true", "true", "false", "true"]
+    );
+  };
+  await page.click("#next");
+  await expectPrint("A");
+  await page.keyboard.press("ArrowRight");
+  await expectPrint("B");
+  await page.click("#prev");
+  await expectPrint("A");
+  await page.keyboard.press("ArrowLeft");
+  await expectPrint("9");
   await page.click("#gallery");
   assert.equal(await page.locator("#collection button").count(), 36);
   await page.keyboard.press("Escape");
@@ -141,6 +164,8 @@ try {
   await page.click("#stage");
   assert.equal(await mask(), "1101");
   await page.keyboard.press("ArrowLeft");
+  await expectPrint("8");
+  await page.click("#layers button:nth-child(3)");
   assert.equal(await mask(), "1111");
   await page.mouse.move(540, 350);
   await page.mouse.down();

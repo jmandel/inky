@@ -62,8 +62,8 @@ function step(direction) {
   bits = combinations[(combinations.indexOf(bits) + direction + 15) % 15];
   update();
 }
-$("prev").onclick = () => step(-1);
-$("next").onclick = () => step(1);
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
 ["Base", "Contours", "Shadows", "Details"].forEach((name, i) => {
   const button = document.createElement("button");
   const bit = 1 << i;
@@ -222,16 +222,14 @@ document.addEventListener("keydown", (e) => {
   if (animals.has(k)) choose(k);
   else
     switch (e.key) {
-      case "ArrowLeft":
-        step(-1);
-        break;
-      case "ArrowRight":
       case " ":
         step(1);
         break;
+      case "ArrowLeft":
       case "ArrowUp":
         move(-1);
         break;
+      case "ArrowRight":
       case "ArrowDown":
         move(1);
         break;
