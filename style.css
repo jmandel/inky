@@ -501,6 +501,7 @@ dd {
   cursor: grabbing;
 }
 #proof {
+  container-type: size;
   display: grid;
   place-items: center;
   position: relative;
@@ -509,9 +510,9 @@ dd {
 }
 #proof img {
   position: absolute;
-  width: 87%;
-  height: 87%;
-  object-fit: contain;
+  width: min(87cqw, 87cqh);
+  aspect-ratio: 1;
+  background: white;
 }
 .bench figcaption {
   text-align: center;
@@ -599,7 +600,7 @@ dd {
     gap: 4px;
   }
   #proof img {
-    height: 100%;
+    width: min(87cqw, 100cqh);
   }
   .carving {
     padding-top: 8px;

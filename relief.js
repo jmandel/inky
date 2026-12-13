@@ -84,8 +84,9 @@ export function drawBlock(canvas, model, view, quick) {
     dy = (step * cos) / skew;
   const pass = Math.ceil(position);
   const fraction = position - pass + 1;
-  const wipe = (fraction / 0.72) * (width + 20) - 10;
-  const roller = ((fraction - 0.72) / 0.28) * width;
+  // The proof excludes the wood margin. Cut just ahead of the ink edge.
+  const roller = margin + fraction * size;
+  const wipe = fraction * (width + 10) + margin;
   const colors = inks.map((color) =>
     color
       .slice(1)
@@ -142,7 +143,7 @@ export function drawBlock(canvas, model, view, quick) {
         pixels[j + 1] = (fresh ? 210 : 173) + light;
         pixels[j + 2] = (fresh ? 155 : 119) + light;
       } else {
-        const color = y < roller ? top : prior;
+        const color = !pass || x < roller ? top : prior;
         const light = g * 0.6 + (sy <= prev ? 14 : 0);
         for (let c = 0; c < 3; c++) pixels[j + c] = color[c] + light;
       }

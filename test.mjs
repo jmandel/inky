@@ -261,16 +261,28 @@ try {
   await page.keyboard.press("w");
   await page.waitForSelector("#wood:visible");
   assert.match(await proof.textContent(), /whale · 2 of 4/);
-  for (const [value, title] of [
-    [250, "Carving"],
-    [290, "Inking"],
-  ]) {
+  for (const value of [50, 250, 290, 225, 350]) {
+    const pass = Math.ceil(value / 100);
     await page.locator("#cut").evaluate((el, v) => {
       el.value = v;
       el.dispatchEvent(new Event("input"));
     }, value);
-    assert.equal(await page.textContent("#pass-label"), title + " pass 3");
-    assert.match(await proof.textContent(), /2 of 4/);
+    assert.equal(
+      await page.textContent("#pass-label"),
+      "Printing pass " + pass
+    );
+    assert.equal(await proof.textContent(), "whale · " + pass + " of 4");
+    const sheets = page.locator("#proof img:visible");
+    assert.equal(await sheets.count(), Math.min(pass, 2));
+    assert.equal(
+      await sheets.last().evaluate((el) => el.style.clipPath),
+      "inset(0px " + (100 - (value % 100)) + "% 0px 0px)"
+    );
+    if (pass > 1)
+      assert.equal(
+        await sheets.first().evaluate((el) => el.style.clipPath),
+        "none"
+      );
   }
   for (let i = 0; i <= 4; i++) {
     await page.locator("#stops button").nth(i).click();

@@ -41,29 +41,30 @@ function setPosition(value, quick = false) {
   const done = Math.floor(value);
   const pass = Math.ceil(value);
   const partial = done !== pass;
-  const cutting = value - done < 0.72;
+  const progress = value - done;
   const title = partial
-    ? (cutting ? "Carving" : "Inking") + " pass " + pass
+    ? "Printing pass " + pass
     : pass
     ? "Pass " + pass + " · " + steps[pass]
     : "Uncut block";
   $("pass-label").textContent = title;
   slider.setAttribute("aria-valuetext", title);
   $("pass-description").textContent = partial
-    ? cutting
-      ? done
-        ? "Fresh cuts leave the previous color untouched on the print."
-        : "The pale wood is cut away. These areas will stay white."
-      : "Only the raised surface takes the new ink."
+    ? "Fresh cuts stay clear as ink rolls across the raised wood."
     : notes[pass];
   for (const [i, btn] of buttons.entries()) {
     btn.setAttribute("aria-pressed", !partial && i === pass);
     btn.style.setProperty("--color", i ? state.inks[i - 1] : "#e6bd87");
   }
   $("proof-label").textContent =
-    animals.get(state.key).name + " · " + done + " of 4";
-  for (const [i, img] of state.proofs.entries()) img.hidden = done !== i + 1;
-  $("proof").firstElementChild.hidden = done !== 0;
+    animals.get(state.key).name + " · " + pass + " of 4";
+  // Reveal the next cumulative proof over the last completed one.
+  for (const [i, img] of state.proofs.entries()) {
+    img.hidden = i + 1 !== done && i + 1 !== pass;
+    img.style.clipPath =
+      partial && i === done ? `inset(0 ${(1 - progress) * 100}% 0 0)` : "none";
+  }
+  $("proof").firstElementChild.hidden = pass !== 0;
   render(quick);
 }
 slider.oninput = () => setPosition(Number(slider.value) / 100, true);
