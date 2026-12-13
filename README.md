@@ -19,6 +19,8 @@ Type a letter for an animal or a digit for a carved numeral. The pictures are or
 | Enter | Toggle fullscreen |
 | ? | Read the controls |
 
+Swatches always follow the print order from left to right. The base comes first, followed by contours, shadows, and details. A hollow swatch marks a skipped pass. The rightmost filled swatch is the last ink printed.
+
 The grid opens the collection. The palette lets you choose a color scheme, mix four custom inks, or download the current SVG. **Auto** chooses colors for each animal. Manual colors and selected layers carry over as you type.
 
 ## How the prints work
