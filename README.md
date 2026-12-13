@@ -51,6 +51,14 @@ The wordmark, captions, and gallery use [Bricolage Grotesque](https://github.com
 
 The app measures the lettering before fitting each word. The first letter uses the third ink at full strength and the rest use that same ink at 90% opacity. A light custom ink falls back to a darker choice for legibility.
 
+## Behind the scenes
+
+Open the cube to see how a single woodblock makes all four impressions. Drag sideways to turn the block and vertically to tilt it. With the block focused, the arrow keys do the same.
+
+Slide from **Wood** toward **Details**. Pale wood marks fresh cuts. The next ink rolls over the raised surface, then the print updates when the pass is complete. Tap a color to jump to that pass. Type a letter or digit to compare another block at the same stage. The workshop shows the full sequence and keeps your layer selection intact when you close it.
+
+The 3D view mirrors the four SVG masks so the impression reads the right way around. Cut depth, grain and the path across the wood are illustrative.
+
 ## Run locally
 
 No build or install is needed. Serve the directory over HTTP.

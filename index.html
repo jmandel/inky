@@ -31,6 +31,17 @@
             <path stroke-width="3.5" d="M6 12h.01M9 7h.01M15 7h.01" />
           </svg>
         </button>
+        <button
+          id="behind"
+          aria-label="Behind the scenes"
+          title="Behind the scenes"
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2 22 7.5V17L12 22 2 17V7.5Z M2 7.5 12 13 22 7.5 M12 13V22 M7 5 17 10.5"
+            />
+          </svg>
+        </button>
         <button id="full" aria-label="Fullscreen" title="Fullscreen (Enter)">
           <svg viewBox="0 0 24 24">
             <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15" />
@@ -92,7 +103,48 @@
         </p>
         <p>
           Each picture uses four passes of a single block. Every cut reveals an
-          earlier color or the white underneath.
+          earlier color or the white underneath. Open the cube to turn the block
+          and explore the cuts.
+        </p>
+      </div>
+    </dialog>
+    <dialog id="workshop" aria-labelledby="studio-title">
+      <div class="studio-head">
+        <h2 id="studio-title">Behind the scenes</h2>
+        <button aria-label="Close behind the scenes" id="exit-studio">×</button>
+      </div>
+      <section class="bench">
+        <figure>
+          <canvas
+            id="wood"
+            tabindex="0"
+            aria-label="Mirrored printing block. Drag or use the arrow keys to turn and tilt."
+          ></canvas>
+          <figcaption>Block <span>Drag to turn</span></figcaption>
+        </figure>
+        <figure>
+          <div id="proof"><span>Blank sheet</span></div>
+          <figcaption>Print <span id="proof-label"></span></figcaption>
+        </figure>
+      </section>
+      <div class="carving">
+        <h3 id="pass-label"></h3>
+        <p id="pass-description"></p>
+        <div class="timeline">
+          <input
+            id="cut"
+            type="range"
+            min="0"
+            max="400"
+            step="1"
+            value="200"
+            aria-label="Carve and print"
+          />
+          <div id="stops" role="group" aria-label="Printing passes"></div>
+        </div>
+        <p class="guide">
+          Slide to carve or tap an ink. Type a letter or number to switch
+          prints.
         </p>
       </div>
     </dialog>

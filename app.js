@@ -1,3 +1,4 @@
+import { openWorkshop } from "./workshop.js";
 import { animals } from "./art.js";
 import { keys, inks, paletteFor, imageURL } from "./blocks.js";
 // Fit the actual lettering, including kerning, instead of counting characters.
@@ -209,6 +210,13 @@ function showPanel(id, title) {
 $("caption").onclick = $("gallery").onclick = () =>
   showPanel("collection", "All prints");
 $("about").onclick = () => showPanel("help", "Playing Inky");
+$("behind").onclick = () => {
+  update();
+  openWorkshop(key, colors(), (k) => {
+    choose(k);
+    return colors();
+  });
+};
 $("colors").onclick = () => showPanel("picker", "Choose inks");
 $("close").onclick = () => $("panel").close();
 $("panel").onclick = (e) => {
@@ -251,6 +259,7 @@ document.addEventListener("fullscreenchange", () =>
   document.body.classList.toggle("immersive", !!document.fullscreenElement)
 );
 document.addEventListener("keydown", (e) => {
+  if ($("workshop").open) return;
   if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
   const k = e.key.toUpperCase();
   if ($("panel").open) {

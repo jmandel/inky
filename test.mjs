@@ -234,6 +234,52 @@ try {
   await page.mouse.up();
   assert.equal(await mask(), "1101");
   await page.evaluate(() => document.exitFullscreen());
+  const levels = await page.evaluate(async () => {
+    const { carveMap } = await import("./relief.js");
+    const { keys } = await import("./blocks.js");
+    const results = [];
+    for (const key of keys)
+      results.push([key, new Set(await carveMap(key)).size]);
+    return results;
+  });
+  for (const [key, count] of levels)
+    assert.equal(count, 5, "Carved levels for " + key);
+
+  await page.click("#behind");
+  await page.waitForSelector("#wood:visible");
+  const proof = page.locator("#proof-label");
+  const block = page.locator("#wood");
+  await page.waitForFunction(() => document.getElementById("wood").width > 300);
+  const before = await block.screenshot();
+  const box = await block.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.6);
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  assert(!before.equals(await block.screenshot()), "Dragging turns the block");
+  await page.keyboard.press("w");
+  await page.waitForSelector("#wood:visible");
+  assert.match(await proof.textContent(), /whale · 2 of 4/);
+  for (const [value, title] of [
+    [250, "Carving"],
+    [290, "Inking"],
+  ]) {
+    await page.locator("#cut").evaluate((el, v) => {
+      el.value = v;
+      el.dispatchEvent(new Event("input"));
+    }, value);
+    assert.equal(await page.textContent("#pass-label"), title + " pass 3");
+    assert.match(await proof.textContent(), /2 of 4/);
+  }
+  for (let i = 0; i <= 4; i++) {
+    await page.locator("#stops button").nth(i).click();
+    assert.equal(await proof.textContent(), "whale · " + i + " of 4");
+    assert.equal(await page.locator("#proof img:visible").count(), i ? 1 : 0);
+  }
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#workshop", { state: "hidden" });
+  assert.equal(await mask(), "1101");
   for (const [width, height] of [
     [300, 565],
     [320, 640],
@@ -287,11 +333,23 @@ try {
         document.querySelectorAll("footer button").length === 6
       );
     });
+    await page.click("#behind");
+    assert(
+      await page
+        .locator("#workshop")
+        .evaluate(
+          (el) =>
+            el.scrollWidth <= el.clientWidth &&
+            el.scrollHeight <= el.clientHeight
+        ),
+      "Workshop at " + width + "×" + height
+    );
+    await page.click("#exit-studio");
     assert(result, "Layout at " + width + "×" + height);
   }
   assert.deepEqual(errors, []);
   console.log(
-    "Verified 540 distinct-per-character renders, keyboard controls, gallery, palette, fullscreen, and ten viewport sizes."
+    "Verified 540 distinct-per-character renders, 36 carved blocks, workshop controls, keyboard controls, gallery, palette, fullscreen, and ten viewport sizes."
   );
 } finally {
   server.close();

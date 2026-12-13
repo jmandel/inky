@@ -440,3 +440,225 @@ dd {
     font-size: min(18vw, 12dvh, calc(85vw / var(--measure)));
   }
 }
+
+/* The block and its cumulative proof */
+#workshop {
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: none;
+  padding: max(10px, env(safe-area-inset-top)) 4vw
+    max(18px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#workshop[open] {
+  display: grid;
+  grid-template-rows: auto minmax(245px, 1fr) auto;
+  gap: 14px;
+}
+.studio-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.studio-head h2,
+#pass-label {
+  font: 740 clamp(21px, 2.3vw, 32px) / 1.1 "Bricolage Grotesque", sans-serif;
+  letter-spacing: -0.04em;
+}
+#exit-studio {
+  font-size: 30px;
+}
+.bench {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 3vw;
+  width: min(100%, 1450px);
+  margin: auto;
+  height: 100%;
+  min-height: 0;
+}
+.bench figure {
+  margin: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+#wood {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 10px 9px #49270622);
+}
+#wood:active {
+  cursor: grabbing;
+}
+#proof {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 0;
+  color: #697181;
+}
+#proof img {
+  position: absolute;
+  width: 87%;
+  height: 87%;
+  object-fit: contain;
+}
+.bench figcaption {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.bench figcaption span {
+  font-size: 14px;
+  margin-left: 7px;
+  color: #676674;
+  font-weight: 450;
+}
+.carving {
+  text-align: center;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 12px;
+}
+#pass-label {
+  margin: 0;
+  font-size: 24px;
+}
+.carving p {
+  margin: 6px auto;
+  color: #595866;
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 1.4;
+}
+.timeline {
+  width: min(100%, 580px);
+  margin: 6px auto 12px;
+}
+#workshop #cut {
+  display: block;
+  height: 36px;
+  width: calc(100% - 48px);
+  margin: auto;
+  cursor: ew-resize;
+  accent-color: #252534;
+}
+#stops {
+  display: flex;
+  justify-content: space-between;
+}
+#stops button {
+  width: 62px;
+  flex-direction: column;
+  font-size: 13px;
+  gap: 6px;
+  background: none;
+  color: inherit;
+}
+#stops button:before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: inset 0 0 0 1px #0001;
+}
+#stops button[aria-pressed="true"]:before {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+#stops button:hover:before {
+  transform: scale(1.06);
+}
+.carving .guide {
+  font-size: 13px;
+  color: #686879;
+}
+@media (max-aspect-ratio: 1/1) {
+  #workshop[open] {
+    grid-template-rows: auto minmax(230px, 1fr) auto;
+    gap: 6px;
+  }
+  .bench {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1.2fr 1fr;
+    gap: 8px;
+  }
+  .bench figure {
+    gap: 4px;
+  }
+  #proof img {
+    height: 100%;
+  }
+  .carving {
+    padding-top: 8px;
+  }
+  #pass-label {
+    font-size: 20px;
+  }
+  .carving p,
+  .bench figcaption,
+  .bench figcaption span {
+    font-size: 13px;
+  }
+  #pass-description {
+    min-height: 2.8em;
+  }
+  .carving .guide {
+    font-size: 12px;
+    max-width: 295px;
+  }
+}
+@media (max-width: 350px) {
+  #about {
+    padding-inline: 3px;
+  }
+  #workshop {
+    padding-inline: 8px;
+  }
+  #stops button {
+    font-size: 11px;
+    width: 54px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  #workshop[open] {
+    grid-template-rows: auto minmax(135px, 1fr) auto;
+    gap: 4px;
+    padding-block: 4px;
+  }
+  .carving {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    column-gap: 12px;
+    padding: 0;
+  }
+  #pass-label {
+    font-size: 18px;
+    align-self: end;
+  }
+  .carving p {
+    font-size: 13px;
+    align-self: start;
+  }
+  .timeline {
+    grid-column: 2;
+    grid-row: 1/3;
+    margin: 0;
+  }
+  .carving .guide {
+    display: none;
+  }
+}
