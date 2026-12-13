@@ -16,7 +16,9 @@ const colors = () =>
     : inks[palette === "Auto" ? paletteFor(key) : palette];
 const wells = [],
   layers = [];
+let displayed = bits;
 function paint(visible = bits) {
+  displayed = visible;
   const shades = colors();
   const img = $("print");
   const ticket = ++revision;
@@ -37,7 +39,7 @@ function paint(visible = bits) {
     document.body.style.setProperty("--dark", shades[3]);
   };
   preload.src = url;
-  $("counter").textContent = combinations.indexOf(bits) + 1 + " / 15";
+  $("counter").textContent = combinations.indexOf(visible) + 1 + " / 15";
   layers.forEach((btn, i) => {
     btn.style.setProperty("--ink", shades[i]);
     btn.setAttribute("aria-pressed", !!(visible & (1 << i)));
@@ -96,6 +98,7 @@ $("order").onclick = () => {
   let isolated = false;
   button.onpointerdown = (e) => {
     if (e.button !== 0) return;
+    if (sequence) bits = displayed;
     cancel();
     isolated = false;
     button.setPointerCapture(e.pointerId);
@@ -113,7 +116,7 @@ $("order").onclick = () => {
       isolated = false;
       return;
     }
-    bits = bits ^ bit || 15;
+    bits = displayed ^ bit || 15;
     update();
   };
   $("layers").append(button);
@@ -150,8 +153,7 @@ for (const name of ["Auto", ...Object.keys(inks)]) {
 }
 $("save").onclick = () => {
   const link = document.createElement("a");
-  link.download =
-    "inky-" + animals.get(key).name.replaceAll(" ", "-") + ".svg";
+  link.download = "inky-" + animals.get(key).name.replaceAll(" ", "-") + ".svg";
   link.href = imageURL(key, bits, colors());
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);

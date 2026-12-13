@@ -110,6 +110,47 @@ try {
   await page.getByText("Lagoon", { exact: true }).click();
   await page.click("#full");
   await page.waitForSelector("body.immersive");
+  // The swatches should still be usable after the fullscreen chrome fades.
+  await page.mouse.move(500, 400);
+  await page.waitForTimeout(2100);
+  assert(
+    await page.evaluate(() =>
+      [...document.querySelectorAll("#layers button")].every((btn) => {
+        const r = btn.getBoundingClientRect();
+        return (
+          btn.checkVisibility({ checkOpacity: true }) &&
+          document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) ===
+            btn
+        );
+      })
+    )
+  );
+  const mask = () =>
+    page
+      .locator("#layers button")
+      .evaluateAll((btns) =>
+        btns
+          .map((btn) =>
+            btn.getAttribute("aria-pressed") === "true" ? "1" : "0"
+          )
+          .join("")
+      );
+  assert.equal(await mask(), "1101");
+  await page.click("#layers button:nth-child(3)");
+  assert.equal(await mask(), "1111");
+  await page.click("#stage");
+  assert.equal(await mask(), "1101");
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await mask(), "1111");
+  await page.mouse.move(540, 350);
+  await page.mouse.down();
+  await page.mouse.move(440, 350);
+  await page.mouse.up();
+  assert.equal(await mask(), "1101");
+  await page.click("#order");
+  assert.equal(await mask(), "1000");
+  await page.click("#layers button:nth-child(3)");
+  assert.equal(await mask(), "1010");
   await page.evaluate(() => document.exitFullscreen());
   for (const [width, height] of [
     [320, 640],
