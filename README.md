@@ -1,6 +1,6 @@
-# Inkkeys
+# Inky
 
-[Play Inkkeys](https://joshuamandel.com/inkkeys/)
+[Play Inky](https://joshuamandel.com/inky/)
 
 Type a letter for an animal or a digit for a carved numeral. The pictures are original SVG illustrations in four inks. Try an octopus in Lagoon, a lion in Honey, or a zebra with just the last impression.
 
@@ -23,7 +23,7 @@ The grid opens the collection. The palette lets you choose a color scheme, mix f
 
 ## How the prints work
 
-In a reduction woodcut, each carving removes material before the next pass. In Inkkeys each mark has a depth from zero to four. A depth of zero lets the background show through from the start. A depth of four receives every ink. Skipping an impression leaves the later cuts intact.
+In a reduction woodcut, each carving removes material before the next pass. In Inky each mark has a depth from zero to four. A depth of zero lets the background show through from the start. A depth of four receives every ink. Skipping an impression leaves the later cuts intact.
 
 The original bear in `bear.svg` uses nested masks. The other designs in `art.js` use paths, ellipses, and tapered cuts. `blocks.js` turns those marks into four SVG masks and reuses the bear’s edge and grain texture. Everything runs in the browser.
 

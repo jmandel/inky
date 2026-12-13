@@ -151,7 +151,7 @@ for (const name of ["Auto", ...Object.keys(inks)]) {
 $("save").onclick = () => {
   const link = document.createElement("a");
   link.download =
-    "inkkeys-" + animals.get(key).name.replaceAll(" ", "-") + ".svg";
+    "inky-" + animals.get(key).name.replaceAll(" ", "-") + ".svg";
   link.href = imageURL(key, bits, colors());
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
@@ -183,7 +183,7 @@ function showPanel(id, title) {
 $("caption").onclick = $("gallery").onclick = () =>
   showPanel("collection", "All prints");
 $("about").onclick = $("hint").onclick = () =>
-  showPanel("help", "Playing Inkkeys");
+  showPanel("help", "Playing Inky");
 $("colors").onclick = () => showPanel("picker", "Choose inks");
 $("close").onclick = () => $("panel").close();
 $("panel").onclick = (e) => {
