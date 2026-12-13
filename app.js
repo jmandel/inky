@@ -29,9 +29,9 @@ function paint(visible = bits) {
     img.src = url;
     if (activeURL) URL.revokeObjectURL(activeURL);
     activeURL = url;
-    img.alt = animals.get(key).name;
+    img.alt = animals.get(key).description || animals.get(key).name;
     $("letter").textContent = key;
-    $("name").textContent = img.alt;
+    $("name").textContent = animals.get(key).name;
     document.body.style.setProperty("--accent", shades[1]);
     document.body.style.setProperty("--dark", shades[3]);
   };
@@ -139,7 +139,7 @@ function showPanel(id, title) {
       for (const k of keys) {
         const btn = document.createElement("button");
         const thumb = new Image();
-        thumb.alt = animals.get(k).name;
+        thumb.alt = animals.get(k).description || animals.get(k).name;
         thumb.src = imageURL(k, 15, inks[paletteFor(k)]);
         btn.append(thumb, k);
         btn.onclick = () => {

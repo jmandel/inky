@@ -2,9 +2,26 @@
 
 [Play Inky](https://joshuamandel.com/inky/)
 
-Type a letter for an animal or a digit for a carved numeral. The pictures are original SVG illustrations in four inks. Try an octopus in Lagoon, a lion in Honey, or a zebra with just the last impression.
+Type a letter for an animal or a digit for a counting scene. The pictures are original SVG illustrations in four inks. Try an octopus in Lagoon, a lion in Honey, or a zebra with just the last impression.
 
 ![The alphabet and counting prints](collection.png)
+
+## Count the prints
+
+Try **0** and **3** to see the same nest empty and full. Hold the last swatch on **7** to see the fish skeletons, or on **9** to see nine pairs of eyes.
+
+| Key | What to count |
+| --- | --- |
+| 0 | An empty nest |
+| 1 | One peacock |
+| 2 | Two swans |
+| 3 | Three hatchlings |
+| 4 | Four frogs around a lily pad |
+| 5 | Five arms on a starfish |
+| 6 | Six beetle legs |
+| 7 | Seven fish in a spiral |
+| 8 | Eight octopus arms |
+| 9 | Nine owls in three rows |
 
 ## Play
 

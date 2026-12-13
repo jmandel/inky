@@ -53,6 +53,27 @@ try {
           ctx.getImageData(0, 0, 100, 100).data.buffer
         );
         if (!pixels.some((v) => v)) failures.push(k + " blank " + bits);
+        // Count connected silhouettes in the final pass, ignoring small ink flecks.
+        if (bits === 8 && (k === "7" || k === "9")) {
+          const ink = pixels.map((value) => (value >>> 24 > 80 ? 1 : 0));
+          let shapes = 0;
+          for (let i = 0; i < ink.length; i++) {
+            if (!ink[i]) continue;
+            let size = 0;
+            const stack = [i];
+            while (stack.length) {
+              const j = stack.pop();
+              if (!ink[j]) continue;
+              ink[j] = 0;
+              size++;
+              for (const d of [-101, -100, -99, -1, 1, 99, 100, 101])
+                if (ink[j + d]) stack.push(j + d);
+            }
+            if (size >= 6) shapes++;
+          }
+          if (shapes !== (k === "7" ? 7 : 18))
+            failures.push(k + " final pass has " + shapes + " shapes");
+        }
         samples.add(
           pixels.reduce((sum, pixel) => (sum + pixel) % 2147483647, 0)
         );

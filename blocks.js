@@ -9,8 +9,19 @@ export const inks = {
   Ink: ["#d9dcdd", "#8797a0", "#475464", "#101925"],
 };
 export function paletteFor(key) {
-  const names = Object.keys(inks);
-  if (/\d/.test(key)) return names[Number(key) % 5];
+  if (/\d/.test(key))
+    return [
+      "Honey",
+      "Lagoon",
+      "Dusk",
+      "Honey",
+      "Fern",
+      "Honey",
+      "Fern",
+      "Lagoon",
+      "Berry",
+      "Dusk",
+    ][Number(key)];
   return (
     Object.entries({
       Fern: "AGS",
@@ -29,7 +40,7 @@ const texture = bear.slice(bear.indexOf("<filter"), bear.indexOf("<mask"));
 const cache = new Map();
 function block(key) {
   if (cache.has(key)) return cache.get(key);
-  const { name, art } = animals.get(key);
+  const { name, art, description } = animals.get(key);
   if (!art) return bear;
   // A mark stays raised until its cut. The same geometry is thresholded at
   // each pass, so omitted inks never change the shape of later impressions.
@@ -46,7 +57,9 @@ function block(key) {
     (color, i) =>
       `<g mask="url(#state${i})"><g class="impression"><rect width="400" height="400" fill="${color}"/></g></g>`
   );
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><title>${name}</title>
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><title>${
+    description || name
+  }</title>
  <defs>${texture}${cuts.join("")}
  <mask id="paper"><rect width="400" height="400" fill="white"/><rect width="400" height="400" fill="url(#grain)"/></mask></defs>
  <g filter="url(#edge)" mask="url(#paper)">${passes.join("")}</g></svg>`;

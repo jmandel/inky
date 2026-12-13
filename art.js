@@ -638,32 +638,386 @@ save(
     both(oval(n, 80, 149, 7, 9)) +
     line(y, 3, "M90 168Q102 175 112 166")
 );
-// Broad carved numerals with corresponding dots below each print.
-const numerals = [
-  "M99 23C37 23 41 143 100 143C162 143 162 23 99 23Z",
-  "M68 49L104 24V141M67 142H139",
-  "M54 55Q66 13 113 24Q158 33 131 78L57 141H149",
-  "M54 41Q92 11 128 31Q167 60 95 79Q160 80 139 124Q108 162 52 130",
-  "M127 146V22L42 108H157",
-  "M143 24H72L62 77Q137 50 145 105C150 153 71 151 53 130",
-  "M134 28Q62 3 56 97C52 160 137 155 143 110Q146 45 58 91",
-  "M51 25H151L81 143",
-  "M100 80C40 78 51 22 99 22C150 22 156 79 100 80C31 85 48 145 101 145C162 145 163 85 100 80Z",
-  "M64 135Q143 172 145 63C146 10 57 7 55 59Q57 120 144 71",
-];
+animals.set("B", { name: "bear" });
+
+// Counting prints share a 200-unit square with the alphabet.
+const place = (x, h, angle, art) =>
+  tr(`translate(${x} ${h}) rotate(${angle})`, art);
 const names = "zero one two three four five six seven eight nine".split(" ");
-numerals.forEach((d, i) => {
-  const art =
-    tr("translate(2 4)", line(n, 33, d)) +
-    line(t, 32, d) +
-    tr("translate(-2 -3)", line(r, 26, d)) +
-    tr("translate(-5 -6)", line(y, 10, d)) +
-    rep(i, (j) =>
-      tr(
-        "translate(" + [100 + (j - (i - 1) / 2) * 20, 184] + ")",
-        oval(n, 0, 0, 8) + oval(r, -1, -1, 6) + oval(y, -2, -3, 2)
+function scene(count, description, art) {
+  animals.set(String(count), { name: names[count], description, art });
+}
+
+// Use the same block for both nests, slipping the chicks behind the front rim.
+function chick(angle, open) {
+  return rot(
+    angle,
+    path(
+      r,
+      "M-19 44Q-18 18 -24 5Q-30 -23 -8 -26L-12 -34L0 -28L6 -37L9 -28Q32 -24 23 8L19 43Z"
+    ) +
+      oval(y, 0, 1, 23, 24) +
+      path(y, "M-15 15Q-24 24 -25 48L26 48Q26 24 15 15Z") +
+      bothLocal(
+        open ? eye(-13, -5, 4) : line(n, 2.6, "M-18 -4Q-13 -11 -8 -4")
+      ) +
+      path(t, "M-15 6L0 -2L16 6L0 24Z") +
+      path(n, "M-11 7L0 3L11 7L0 19Z") +
+      path(r, "M-7 13Q0 8 6 13L0 19Z") +
+      fan(-6, -23, 5, 3, 9, w) +
+      fur(-11, 24, -10, 5, 13, r),
+    0,
+    0
+  );
+}
+function bothLocal(a) {
+  return a + tr("scale(-1 1)", a);
+}
+function nest(birds) {
+  const rear =
+    both(
+      path(t, "M34 121Q-4 78 9 45Q41 61 34 121") +
+        path(y, "M17 59Q31 83 31 104L15 77L26 86Z") +
+        path(r, "M40 102Q12 47 43 31Q63 60 40 102") +
+        line(t, 2, "M40 85L42 43")
+    ) +
+    oval(t, 100, 110, 88, 45) +
+    oval(y, 100, 107, 86, 40) +
+    oval(n, 100, 112, 78, 34) +
+    rep(6, (i) =>
+      line(
+        i % 2 ? r : t,
+        2,
+        "M" +
+          (29 + i * 3) +
+          " " +
+          (109 + i * 3) +
+          "q58 -" +
+          (44 - i * 5) +
+          " " +
+          (139 - i * 6) +
+          " 0"
       )
     );
-  animals.set(String(i), { name: names[i], art });
-});
-animals.set("B", { name: "bear" });
+  const front =
+    path(r, "M11 104Q98 146 189 104Q176 184 100 182Q23 178 11 104") +
+    path(t, "M17 122Q103 180 182 123Q162 190 85 180Q34 171 17 122") +
+    rep(8, (i) =>
+      line(
+        [y, t, n, r][i % 4],
+        2.7,
+        `M${7 + i * 5} ${99 + i * 8} Q${80 + i * 7} ${161 + i * 6} ${
+          192 - i * 5
+        } ${100 + i * 8}`
+      )
+    ) +
+    both(
+      rep(5, (i) =>
+        line(
+          [n, y, r, y, t][i],
+          3,
+          `M${5 + i * 6} ${115 + i * 8} q40 4 102 ${55 - i * 8}`
+        )
+      ) +
+        fur(32, 123, -47, 6, 21, w) +
+        line(y, 2, "M14 140Q43 152 58 173M7 90L36 116")
+    ) +
+    line(y, 3, "M37 142Q121 152 194 99M61 165Q119 148 168 150") +
+    line(n, 2, "M36 154L126 128M102 179L175 131") +
+    both(path(r, "M66 123L36 90L77 126Z") + fan(66, 152, -40, 3, 17, y));
+  return rear + birds + front;
+}
+scene(0, "An empty woven nest", nest(""));
+scene(
+  3,
+  "Three hungry hatchlings in the nest",
+  nest(
+    place(50, 87, -15, chick(-4, true)) +
+      place(151, 86, 16, chick(5, false)) +
+      place(
+        100,
+        64,
+        1,
+        chick(0, true) +
+          oval(r, 0, 52, 26, 19) +
+          oval(y, 0, 48, 19, 17) +
+          fan(-12, 41, -5, 5, 16, r)
+      )
+  )
+);
+
+// Each fan feather has an eye cut through all four impressions.
+const feather =
+  path(t, "M0 4C-6 -25 -28 -94 0 -108C30 -93 6 -23 0 4") +
+  path(r, "M0 -2Q-19 -79 0 -100Q19 -84 0 -2") +
+  line(y, 1.8, "M0 0L0 -82") +
+  oval(y, 0, -85, 10, 15) +
+  oval(n, 0, -85, 7, 10) +
+  oval(w, -2, -88, 2.4) +
+  bothLocal(rep(4, (i) => line(y, 1.2, `M0 ${-41 - i * 6}l${7 + i} -8`)));
+scene(
+  1,
+  "One peacock spreading its tail",
+  rep(13, (i) =>
+    place(100, 115, (i - 6) * 14, tr("scale(0.86 0.915)", feather))
+  ) +
+    rep(9, (i) =>
+      place(100, 123, (i - 4) * 21, tr("scale(.64 .58)", feather))
+    ) +
+    both(line(n, 3, "M91 163L85 188M77 190L85 186L92 190")) +
+    path(
+      n,
+      "M83 82Q92 111 69 134Q54 170 99 178Q148 173 130 134Q108 109 119 82Z"
+    ) +
+    path(r, "M91 82Q101 110 84 135Q68 162 101 171Q131 162 114 132L108 81Z") +
+    both(fur(72, 138, -20, 5, 26, y)) +
+    rep(3, (i) =>
+      place(
+        100,
+        75,
+        24 * (i - 1),
+        line(n, 2, "M0 0V-29") + oval(y, 0, -29, 5) + oval(n, 0, -30, 3)
+      )
+    ) +
+    oval(n, 100, 82, 23, 22) +
+    oval(r, 100, 82, 20, 19) +
+    both(oval(w, 90, 80, 7) + eye(91, 80, 4)) +
+    path(y, "M90 91L110 91L100 105Z") +
+    rep(3, (i) => line(y, 2, `M92 ${125 + i * 9}q8 9 16 0`))
+);
+scene(
+  2,
+  "Two swans facing one another",
+  both(
+    path(
+      t,
+      "M92 137C91 111 40 85 47 52Q55 19 77 39L75 56L88 53Q91 19 62 17C27 14 18 67 41 94Q17 101 5 79Q-1 144 66 151Z"
+    ) +
+      path(
+        y,
+        "M86 134C78 111 31 85 40 52Q49 9 80 34Q80 23 63 22C21 18 30 83 53 100L43 99L17 111Q35 150 86 134"
+      ) +
+      path(n, "M83 45L91 51L76 58L70 43Z") +
+      eye(69, 35, 2.7) +
+      line(n, 2.2, "M80 34C55 -11 8 46 47 92L68 110") +
+      path(r, "M79 55L88 49L99 68L93 67Z") +
+      path(n, "M6 89Q17 123 69 110L94 136Q54 179 6 119Z") +
+      path(r, "M8 88Q33 114 75 108L92 133Q27 155 8 88") +
+      path(y, "M12 98Q44 120 78 117Q29 150 12 98") +
+      rep(4, (i) => line(w, 2.2, `M${12 + 7 * i} ${102 + 4 * i}q16 33 49 31`)) +
+      fur(34, 54, 4, 3, 25, w) +
+      line(t, 3, "M14 155Q46 160 83 155M32 171L71 170") +
+      line(r, 2, "M5 163L50 164M65 165H96")
+  ) + path(n, "M72 181Q100 175 128 181Z")
+);
+const frog =
+  bothLocal(
+    oval(t, -22, 8, 10, 17) +
+      line(n, 3, "M-26 18L-31 24L-34 20M-31 24L-29 28") +
+      oval(n, -13, -15, 11)
+  ) +
+  oval(r, 0, 3, 24, 23) +
+  oval(y, 0, 9, 17, 14) +
+  bothLocal(
+    oval(y, -13, -15, 8) +
+      eye(-13, -15, 5) +
+      line(t, 5, "M-17 5L-12 23") +
+      line(n, 2, "M-17 27L-12 22L-8 27M-12 23V29")
+  ) +
+  line(n, 2, "M-10 -4Q0 4 10 -4") +
+  fan(-6, 7, 4, 3, 10, r);
+scene(
+  4,
+  "Four frogs around a lily pad",
+  oval(t, 100, 100, 46) +
+    path(r, "M100 100L110 56A44 44 0 1 1 78 63Z") +
+    path(w, "M100 100L116 48L74 50Z") +
+    rep(7, (i) =>
+      rot(
+        45 * (i + 1),
+        line(t, 2, "M100 103L100 62") +
+          line(y, 1.6, "M100 83L94 77M100 76L106 69")
+      )
+    ) +
+    rep(4, (i) => rot(i * 90, place(100, 31, 180, tr("scale(.88)", frog))))
+);
+scene(
+  5,
+  "A starfish with five patterned arms",
+  tr(
+    "translate(0 8)",
+    rep(5, (i) =>
+      rot(
+        i * 72,
+        path(t, "M68 89Q90 62 95 17Q100 -6 106 18Q118 68 133 87L100 123Z") +
+          path(r, "M74 90L99 14L121 88L101 110Z") +
+          path(y, "M96 88L100 21L107 90Z") +
+          rep(5, (j) =>
+            both(oval(j % 2 ? y : w, 94 - j * 2, 39 + 10 * j, 1.6 + j * 0.45))
+          ) +
+          rep(4, (j) => oval(n, 100, 39 + j * 12, 1 + j * 0.55))
+      )
+    ) +
+      oval(r, 100, 100, 30) +
+      rep(5, (i) => rot(i * 72, path(n, "M90 85L100 69L110 85L100 79Z"))) +
+      oval(y, 100, 100, 17) +
+      oval(t, 100, 100, 11) +
+      oval(w, 100, 100, 6)
+  )
+);
+scene(
+  6,
+  "A beetle with six jointed legs",
+  both(
+    rep(3, (i) =>
+      rot(
+        (i - 1) * 48,
+        line(n, 8, "M63 104L31 92L12 107") +
+          line(r, 3, "M61 103L31 92L16 104") +
+          line(n, 3, "M16 103L5 103M13 107L9 116") +
+          oval(t, 31, 92, 6) +
+          oval(y, 30, 91, 3)
+      )
+    )
+  ) +
+    both(line(t, 2.3, "M91 36Q86 14 67 10") + oval(n, 67, 10, 4)) +
+    oval(n, 100, 55, 29, 31) +
+    both(oval(y, 82, 44, 7) + eye(82, 44, 4)) +
+    oval(n, 100, 120, 54, 69) +
+    both(
+      path(t, "M97 60Q49 59 48 116Q52 174 97 185Z") +
+        path(r, "M92 64Q55 75 53 119Q64 167 90 172Z") +
+        rep(5, (i) =>
+          line(
+            y,
+            3,
+            `M${65 + i * 5} ${85 - i * 2}Q${47 + i * 10} 115 ${73 + i * 4} ${
+              151 + i * 3
+            }`
+          )
+        ) +
+        fur(60, 100, -2, 6, 27, w)
+    ) +
+    path(t, "M53 89Q61 45 100 56Q143 45 147 89Q106 71 53 89") +
+    both(fur(66, 65, 13, 6, 18, y)) +
+    oval(n, 100, 69, 8)
+);
+// The final pass is seven tiny skeletons, with the other inks making the scales.
+const fish =
+  path(t, "M13 0L30 -13L27 0L30 14Z") +
+  path(r, "M-31 0Q-7 -31 21 0Q-7 31 -31 0") +
+  path(y, "M-31 0Q-25 -7 -15 -10Q-9 0 -15 10Q-25 7 -31 0") +
+  path(t, "M-14 10Q1 11 17 2Q2 18 -14 10M-10 -11L2 -19L10 -9Z") +
+  line(n, 2.6, "M-22 0H20L26 -6M20 0L26 6") +
+  rep(4, (i) =>
+    line(n, 2.2, `M${-7 + i * 6} ${-8 + i}l-4 ${8 - i}l4 ${8 - i}`)
+  ) +
+  oval(n, -21, 0, 6) +
+  oval(w, -22, -1, 2.5);
+scene(
+  7,
+  "Seven fish swimming in a spiral",
+  [-58, -7, 47, 106, 171, 248, 365]
+    .map((angle, i) => {
+      const radius = 82 - 9 * i;
+      return tr(
+        "translate(-6 8)",
+        rot(
+          angle,
+          place(
+            100 + radius,
+            100,
+            -82,
+            tr("scale(" + (1.04 - i * 0.054) + ")", fish)
+          )
+        )
+      );
+    })
+    .join("")
+);
+const arm =
+  path(
+    t,
+    "M-11 -17Q-22 -47 -1 -61Q15 -72 5 -83C-4 -92 -13 -77 -5 -76Q-2 -73 -7 -72C-22 -74 -13 -101 6 -93Q31 -82 10 -55Q0 -40 11 -18Z"
+  ) +
+  path(r, "M-6 -21Q-16 -49 2 -61Q14 -68 11 -80Q20 -72 6 -54Q-4 -33 6 -20Z") +
+  line(n, 2, "M-9 -29Q-13 -50 3 -59Q15 -68 11 -79") +
+  rep(5, (i) => oval(y, -4 + i * i * 0.65, -31 - i * 6, 3 - i * 0.28));
+scene(
+  8,
+  "An octopus with eight curling arms",
+  rep(8, (i) => place(100, 100, i * 45, arm)) +
+    oval(n, 100, 100, 34) +
+    oval(r, 100, 98, 32) +
+    both(oval(y, 85, 96, 12) + eye(85, 96, 7) + oval(t, 81, 110, 5, 3)) +
+    line(n, 2.6, "M92 111Q100 120 108 111") +
+    fur(85, 71, -8, 7, 12, y)
+);
+function owl(index) {
+  const tilt = [-6, 3, 6, 4, -3, -6, -4, 7, -2][index];
+  const gaze = [-2, 0, -1, 2, 0, -2, 1, -2, 2][index];
+  const coat = [r, t, y, y, r, t, t, y, r][index];
+  const wing = coat === t ? r : t;
+  // Only the pupils survive the last cut.
+  return (
+    bothLocal(line(wing, 2.6, "M-14 26L-11 23L-7 26M-11 23V27")) +
+    rot(
+      tilt,
+      path(
+        coat,
+        "M-24 -24L-12 -17Q1 -22 13 -17L25 -24L22 -6Q33 25 0 24Q-32 25 -23 -6Z"
+      ) +
+        bothLocal(
+          path(wing, "M-20 -6Q-30 8 -23 20Q-13 17 -13 1Z") +
+            line(w, 1.2, "M-21 4L-22 13M-18 5L-19 11")
+        ) +
+        rep(3, (j) =>
+          rep(3 - j, (k) =>
+            line(
+              wing,
+              1.5,
+              `M${-10 + j * 4 + k * 8} ${8 + j * 4}q3 ${index % 2 ? 5 : 3} 6 0`
+            )
+          )
+        ) +
+        path(wing, "M-4 2L4 2L0 9Z") +
+        bothLocal(oval(w, -10, -5, 10, 10)) +
+        [-10, 10]
+          .map(
+            (x) =>
+              oval(
+                n,
+                x + gaze,
+                -5 + Math.floor(index / 3) - 1,
+                5 + (index % 3) * 0.45,
+                [6, 7, 5, 4, 7, 6, 5, 6, 4][index]
+              ) + oval(w, x + gaze - 1, -7, 1.6)
+          )
+          .join("") +
+        bothLocal(
+          path(
+            wing,
+            [
+              "M-22 -16L-6 -14L-3 -10Z",
+              "M-18 -13Q-11 -23 -4 -14Q-10 -17 -18 -13",
+              "M-20 -17L-4 -14L-10 -15L-17 -10Z",
+            ][index % 3]
+          )
+        ),
+      0,
+      0
+    )
+  );
+}
+scene(
+  9,
+  "Nine owls in three rows of three",
+  rep(9, (i) =>
+    place(
+      36 + (i % 3) * 64,
+      36 + Math.floor(i / 3) * 63,
+      0,
+      tr("scale(1.1)", owl(i))
+    )
+  )
+);
