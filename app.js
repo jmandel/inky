@@ -43,6 +43,9 @@ function paint(visible = bits) {
     btn.setAttribute("aria-pressed", !!(visible & (1 << i)));
     wells[i].value = shades[i];
   });
+  document.querySelectorAll("#auto-inks i").forEach((dot, i) => {
+    dot.style.background = inks[paletteFor(key)][i];
+  });
   for (const btn of $("palettes").children)
     btn.setAttribute("aria-current", btn.textContent === palette);
 }
@@ -87,8 +90,8 @@ $("order").onclick = () => {
 ["Base", "Contours", "Shadows", "Details"].forEach((name, i) => {
   const button = document.createElement("button");
   const bit = 1 << i;
-  button.title = name + " · Hold to isolate";
-  button.setAttribute("aria-label", name);
+  button.title = "Pass " + (i + 1) + " · " + name + " · Hold to isolate";
+  button.setAttribute("aria-label", "Pass " + (i + 1) + " · " + name);
   button.oncontextmenu = (e) => e.preventDefault();
   let isolated = false;
   button.onpointerdown = (e) => {
@@ -131,10 +134,8 @@ for (const name of ["Auto", ...Object.keys(inks)]) {
   const btn = document.createElement("button");
   btn.append(name);
   const strip = document.createElement("span");
-  for (const color of inks[name] ||
-    Object.values(inks)
-      .slice(0, 4)
-      .map((c) => c[1])) {
+  if (name === "Auto") strip.id = "auto-inks";
+  for (const color of inks[name] || inks[paletteFor(key)]) {
     const dot = document.createElement("i");
     dot.style.background = color;
     strip.append(dot);

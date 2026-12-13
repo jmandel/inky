@@ -79,6 +79,24 @@ try {
   await page.keyboard.press("ArrowRight");
   for (const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") {
     await page.keyboard.press(key.toLowerCase());
+    assert(
+      await page.evaluate(() => {
+        const auto = [...document.querySelectorAll("#auto-inks i")].map(
+          (i) => i.style.backgroundColor
+        );
+        const swatches = [...document.querySelectorAll("#layers button")].map(
+          (i) => getComputedStyle(i).getPropertyValue("--ink").trim()
+        );
+        const probe = document.createElement("span");
+        return (
+          auto.length === 4 &&
+          auto.every((value, i) => {
+            probe.style.backgroundColor = swatches[i];
+            return value === probe.style.backgroundColor;
+          })
+        );
+      })
+    );
     await page.waitForFunction(
       (k) => document.getElementById("letter").textContent === k,
       key
