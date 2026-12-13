@@ -147,11 +147,12 @@ try {
   await page.mouse.move(440, 350);
   await page.mouse.up();
   assert.equal(await mask(), "1101");
-  await page.click("#colors");
-  await page.click("#order");
+  await page.hover("#layers button:first-child");
+  await page.mouse.down();
+  await page.waitForTimeout(450);
   assert.equal(await mask(), "1000");
-  await page.click("#layers button:nth-child(3)");
-  assert.equal(await mask(), "1010");
+  await page.mouse.up();
+  assert.equal(await mask(), "1101");
   await page.evaluate(() => document.exitFullscreen());
   for (const [width, height] of [
     [300, 565],
@@ -180,7 +181,7 @@ try {
         center("#controls") &&
         (innerWidth > innerHeight ||
           (center("#stage") && center("#caption"))) &&
-        !document.querySelector("#order").getClientRects().length
+        document.querySelectorAll("footer button").length === 6
       );
     });
     assert(result, "Layout at " + width + "×" + height);

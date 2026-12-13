@@ -134,12 +134,6 @@ footer {
   justify-content: center;
   padding-bottom: max(3dvh, env(safe-area-inset-bottom));
 }
-#order {
-  width: 100%;
-  padding: 8px 12px;
-  justify-content: space-between;
-  margin-top: 16px;
-}
 #controls,
 #layers {
   gap: 9px;

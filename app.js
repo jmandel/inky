@@ -6,7 +6,6 @@ let key = "B",
   bits = 15,
   palette = "Auto",
   custom,
-  sequence,
   held,
   activeURL,
   revision = 0;
@@ -16,9 +15,7 @@ const colors = () =>
     : inks[palette === "Auto" ? paletteFor(key) : palette];
 const wells = [],
   layers = [];
-let displayed = bits;
 function paint(visible = bits) {
-  displayed = visible;
   const shades = colors();
   const img = $("print");
   const ticket = ++revision;
@@ -50,14 +47,8 @@ function paint(visible = bits) {
   for (const btn of $("palettes").children)
     btn.setAttribute("aria-current", btn.textContent === palette);
 }
-function cancel() {
-  clearInterval(sequence);
-  sequence = null;
-  clearTimeout(held);
-  held = null;
-}
 function update() {
-  cancel();
+  clearTimeout(held);
   paint();
 }
 function choose(k) {
@@ -73,22 +64,6 @@ function step(direction) {
 }
 $("prev").onclick = () => step(-1);
 $("next").onclick = () => step(1);
-$("order").onclick = () => {
-  $("panel").close();
-  if (sequence) {
-    update();
-    return;
-  }
-  const passes = layers.map((_, i) => 1 << i).filter((b) => bits & b);
-  let visible = 0;
-  function impression() {
-    visible |= passes.shift();
-    paint(visible);
-    if (!passes.length) cancel();
-  }
-  sequence = setInterval(impression, 690);
-  impression();
-};
 ["Base", "Contours", "Shadows", "Details"].forEach((name, i) => {
   const button = document.createElement("button");
   const bit = 1 << i;
@@ -98,8 +73,7 @@ $("order").onclick = () => {
   let isolated = false;
   button.onpointerdown = (e) => {
     if (e.button !== 0) return;
-    if (sequence) bits = displayed;
-    cancel();
+    clearTimeout(held);
     isolated = false;
     button.setPointerCapture(e.pointerId);
     held = setTimeout(() => {
@@ -116,7 +90,7 @@ $("order").onclick = () => {
       isolated = false;
       return;
     }
-    bits = displayed ^ bit || 15;
+    bits = bits ^ bit || 15;
     update();
   };
   $("layers").append(button);

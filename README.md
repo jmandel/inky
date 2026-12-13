@@ -15,7 +15,6 @@ Type a letter for an animal or a digit for a carved numeral. The pictures are or
 | Up and down arrows or vertical swipe | Move between prints |
 | Tap a swatch | Toggle one impression. Turning off the last ink restores all four. |
 | Hold a swatch | See just that impression until release |
-| Palette → Print in order | Print the selected inks in order |
 | Enter | Toggle fullscreen |
 | ? | Read the controls |
 
