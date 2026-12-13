@@ -1,0 +1,120 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { once } from "node:events";
+
+const mime = {
+  js: "text/javascript",
+  svg: "image/svg+xml",
+  html: "text/html",
+  css: "text/css",
+};
+const server = createServer(async (req, res) => {
+  const file = req.url === "/" ? "index.html" : req.url.slice(1);
+  try {
+    if (!/^[a-z]+\.(js|css|html|svg)$/.test(file)) throw Error();
+    const data = await readFile(new URL("./" + file, import.meta.url));
+    res.writeHead(200, { "Content-Type": mime[file.split(".")[1]] });
+    res.end(data);
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+});
+try {
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  await page.goto("http://127.0.0.1:" + server.address().port + "/");
+  await page.waitForSelector("#letter:not(:empty)");
+  const tested = await page.evaluate(async () => {
+    const { keys, inks, imageURL } = await import("./blocks.js");
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 100;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    let checked = 0;
+    const failures = [];
+    for (const k of keys) {
+      const samples = new Set();
+      for (let bits = 1; bits <= 15; bits++) {
+        const url = imageURL(k, bits, inks.Honey),
+          im = new Image();
+        im.src = url;
+        await im.decode();
+        ctx.clearRect(0, 0, 100, 100);
+        ctx.drawImage(im, 0, 0, 100, 100);
+        const pixels = new Uint32Array(
+          ctx.getImageData(0, 0, 100, 100).data.buffer
+        );
+        if (!pixels.some((v) => v)) failures.push(k + " blank " + bits);
+        samples.add(
+          pixels.reduce((sum, pixel) => (sum + pixel) % 2147483647, 0)
+        );
+        checked++;
+        URL.revokeObjectURL(url);
+      }
+      if (samples.size !== 15) failures.push(k + " only " + samples.size);
+    }
+    return { checked, failures };
+  });
+  assert.deepEqual(tested, { checked: 540, failures: [] });
+  const combos = new Set();
+  for (let i = 0; i < 15; i++) {
+    combos.add(
+      await page
+        .locator("#layers button")
+        .evaluateAll((items) =>
+          items.map((x) => x.getAttribute("aria-pressed")).join("")
+        )
+    );
+    await page.keyboard.press("ArrowRight");
+  }
+  assert.equal(combos.size, 15);
+  await page.keyboard.press("ArrowRight");
+  for (const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") {
+    await page.keyboard.press(key.toLowerCase());
+    await page.waitForFunction(
+      (k) => document.getElementById("letter").textContent === k,
+      key
+    );
+    assert.equal(await page.locator("#layers [aria-pressed=true]").count(), 3);
+  }
+  await page.click("#gallery");
+  assert.equal(await page.locator("#collection button").count(), 36);
+  await page.keyboard.press("Escape");
+  await page.click("#colors");
+  await page.getByText("Lagoon", { exact: true }).click();
+  await page.click("#full");
+  await page.waitForSelector("body.immersive");
+  await page.evaluate(() => document.exitFullscreen());
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+    [820, 1024],
+    [1024, 768],
+    [1440, 900],
+    [840, 395],
+  ]) {
+    await page.setViewportSize({ width, height });
+    assert(
+      await page.evaluate(
+        () =>
+          document.body.scrollWidth <= innerWidth &&
+          document.body.scrollHeight <= innerHeight
+      )
+    );
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    "Verified 540 distinct-per-character renders, keyboard controls, gallery, palette, fullscreen, and six viewport sizes."
+  );
+} finally {
+  server.close();
+  await browser.close();
+}

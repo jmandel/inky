@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Inkkeys · An animal alphabet in four inks</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="about" aria-label="Inkkeys controls" title="How to play (?)">
+        <img src="mark.svg" alt="" />Inkkeys
+      </button>
+      <nav>
+        <button id="gallery" aria-label="All prints" title="All prints">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+        </button>
+        <button id="colors" aria-label="Choose inks" title="Choose inks">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2C-.5 2-1 22 12 22c7 0-2-8 6-8 7 0 4-12-6-12Z" />
+            <path stroke-width="3.5" d="M6 12h.01M9 7h.01M15 7h.01" />
+          </svg>
+        </button>
+        <button id="full" aria-label="Fullscreen" title="Fullscreen (Enter)">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <button id="caption" aria-label="Open print gallery">
+        <span id="letter"></span><span id="name"></span>
+      </button>
+      <div id="stage">
+        <img alt="Bear" id="print" draggable="false" src="bear.svg" />
+      </div>
+    </main>
+    <footer>
+      <button id="hint" title="Controls">Type a letter or number</button>
+      <div id="controls">
+        <button id="prev" aria-label="Previous ink combination">
+          <svg viewBox="0 0 24 24"><path d="M20 12H4M11 4L3 12L11 20" /></svg>
+        </button>
+        <div id="layers"></div>
+        <button id="next" aria-label="Next ink combination">
+          <svg viewBox="0 0 24 24"><path d="M4 12H20M13 4L21 12L13 20" /></svg>
+        </button>
+      </div>
+      <button id="order" title="Build up the print" aria-label="Print in order">
+        ▶ <span id="counter"></span>
+      </button>
+    </footer>
+    <dialog id="panel">
+      <div class="heading">
+        <h2></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="collection" hidden></div>
+      <div id="picker" hidden>
+        <div id="palettes"></div>
+        <h3>Mix your own</h3>
+        <div id="wells"></div>
+        <button id="save">Download this print ↓</button>
+      </div>
+      <div id="help" hidden>
+        <p>
+          Type a letter or digit to print it. Tap the picture or swipe sideways
+          to change the ink combination.
+        </p>
+        <dl>
+          <dt>← → or Space</dt>
+          <dd>Change inks</dd>
+          <dt>↑ ↓</dt>
+          <dd>Change print</dd>
+          <dt>Enter</dt>
+          <dd>Fullscreen</dd>
+          <dt>Tab</dt>
+          <dd>Navigate controls</dd>
+          <dt>?</dt>
+          <dd>Show this guide</dd>
+        </dl>
+        <p>
+          Tap an ink below the print to toggle its impression. Hold it to see
+          that pass alone. Press ▶ to watch your selected inks build up.
+        </p>
+        <p>
+          Each picture uses four passes of a single block. Every cut reveals an
+          earlier color or the white underneath.
+        </p>
+      </div>
+    </dialog>
+  </body>
+</html>
