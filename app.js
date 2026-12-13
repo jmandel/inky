@@ -1,5 +1,25 @@
 import { animals } from "./art.js";
 import { keys, inks, paletteFor, imageURL } from "./blocks.js";
+// Fit the actual lettering, including kerning, instead of counting characters.
+const ruler = document.createElement("canvas").getContext("2d");
+const typeReady = document.fonts.load('100px "Bricolage Grotesque"');
+// Pair adjustments across the two sizes, in units of the initial's em.
+const spacing = {
+  YA: -0.08,
+  TI: -0.028,
+  FO: -0.015,
+  PA: -0.04,
+  "X-": -0.03,
+  VU: -0.015,
+  WH: -0.012,
+};
+const smallCap = 0.83;
+function measureWord(key, rest) {
+  ruler.font = '730 100px "Bricolage Grotesque", sans-serif';
+  const initial = ruler.measureText(key).width;
+  ruler.font = `590 ${smallCap * 100}px "Bricolage Grotesque", sans-serif`;
+  return (initial + ruler.measureText(rest).width) / 100;
+}
 const $ = (id) => document.getElementById(id);
 const combinations = [15, 11, 9, 1, 3, 7, 5, 13, 12, 4, 6, 2, 10, 14, 8];
 let key = "B",
@@ -13,6 +33,24 @@ const colors = () =>
   palette === "Custom"
     ? custom
     : inks[palette === "Auto" ? paletteFor(key) : palette];
+// Prefer the third ink. A custom palette may put a very light color there.
+function captionInk(shades) {
+  function lightness(hex) {
+    const [r, g, b] = hex
+      .slice(1)
+      .match(/../g)
+      .map((c) => {
+        const v = parseInt(c, 16) / 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  return (
+    [shades[2], shades[3], shades[1], shades[0]].find(
+      (c) => lightness(c) < 0.21
+    ) ?? "#354050"
+  );
+}
 const wells = [],
   layers = [];
 function paint(visible = bits) {
@@ -33,12 +71,19 @@ function paint(visible = bits) {
     const animal = /^[A-Z]$/.test(key);
     img.alt = description || name;
     $("caption").classList.toggle("word", animal);
-    $("caption").style.setProperty("--length", name.length);
+
     $("caption").setAttribute("aria-label", name + " · Open print gallery");
     $("letter").textContent = key;
     $("name").textContent = animal ? name.slice(1).toUpperCase() : name;
-    document.body.style.setProperty("--accent", shades[1]);
-    document.body.style.setProperty("--dark", shades[3]);
+    if (animal) {
+      const gap = spacing[name.slice(0, 2).toUpperCase()] ?? 0;
+      $("letter").style.marginRight = gap + "em";
+      $("caption").style.setProperty(
+        "--measure",
+        measureWord(key, $("name").textContent) + gap
+      );
+    } else $("letter").style.removeProperty("margin-right");
+    $("caption").style.setProperty("--ink", captionInk(shades));
   };
   preload.src = url;
   layers.forEach((btn, i) => {
@@ -267,4 +312,5 @@ $("stage").onpointerup = (e) => {
   if (Math.abs(dy) > Math.max(30, Math.abs(dx))) move(dy < 0 ? 1 : -1);
   else step(dx > 30 ? -1 : 1);
 };
-paint();
+$("caption").style.setProperty("--small-cap", smallCap + "em");
+typeReady.then(update, update);

@@ -45,6 +45,12 @@ In a reduction woodcut, each carving removes material before the next pass. In I
 
 The original bear in `bear.svg` uses nested masks. The other designs in `art.js` use paths, ellipses, and tapered cuts. `blocks.js` turns those marks into four SVG masks and reuses the bear’s edge and grain texture. Everything runs in the browser.
 
+## Lettering
+
+The wordmark, captions, and gallery use [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) under the [SIL Open Font License](type/OFL.txt). The bundled WOFF2 subset contains the Latin letters, numerals, space, and hyphen, with optical size 42 and weights 550–800.
+
+The app measures the lettering before fitting each word. The first letter uses the third ink at full strength and the rest use that same ink at 90% opacity. A light custom ink falls back to a darker choice for legibility.
+
 ## Run locally
 
 No build or install is needed. Serve the directory over HTTP.

@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { once } from "node:events";
 
 const mime = {
+  woff2: "font/woff2",
   js: "text/javascript",
   svg: "image/svg+xml",
   html: "text/html",
@@ -13,7 +14,11 @@ const mime = {
 const server = createServer(async (req, res) => {
   const file = req.url === "/" ? "index.html" : req.url.slice(1);
   try {
-    if (!/^[a-z]+\.(js|css|html|svg)$/.test(file)) throw Error();
+    if (
+      file !== "type/bricolage.woff2" &&
+      !/^[a-z]+\.(js|css|html|svg)$/.test(file)
+    )
+      throw Error();
     const data = await readFile(new URL("./" + file, import.meta.url));
     res.writeHead(200, { "Content-Type": mime[file.split(".")[1]] });
     res.end(data);
@@ -33,6 +38,13 @@ try {
   page.on("pageerror", (err) => errors.push(err.message));
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
   await page.waitForSelector("#letter:not(:empty)");
+  assert(
+    await page.evaluate(() =>
+      [...document.fonts].some(
+        (f) => f.family.includes("Bricolage Grotesque") && f.status === "loaded"
+      )
+    )
+  );
   const tested = await page.evaluate(async () => {
     const { keys, inks, imageURL } = await import("./blocks.js");
     const canvas = document.createElement("canvas");
@@ -126,6 +138,23 @@ try {
       const caption = await page.locator("#caption").textContent();
       const animal = await page.locator("#print").getAttribute("alt");
       assert.equal(caption.trim(), animal.toUpperCase());
+      assert(
+        await page.evaluate(() => {
+          const letter = getComputedStyle(document.getElementById("letter"));
+          const name = getComputedStyle(document.getElementById("name"));
+          const ink = getComputedStyle(
+            document.querySelector("#layers button:nth-child(3)")
+          )
+            .getPropertyValue("--ink")
+            .trim();
+          return (
+            name.opacity === "0.9" &&
+            letter.opacity === "1" &&
+            name.color === letter.color &&
+            letter.getPropertyValue("--ink").trim() === ink
+          );
+        })
+      );
     }
     assert.equal(await page.locator("#layers [aria-pressed=true]").count(), 3);
   }
@@ -211,13 +240,36 @@ try {
     [360, 700],
     [393, 850],
     [390, 844],
+    [768, 768],
     [820, 1024],
     [1024, 768],
     [1440, 900],
     [840, 395],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.waitForTimeout(100);
+    for (const k of ["A", "J", "X", "Y", "8"]) {
+      await page.keyboard.press(k.toLowerCase());
+      await page.waitForFunction(
+        (letter) => document.getElementById("letter").textContent === letter,
+        k
+      );
+      const fits = await page.evaluate(() => {
+        const caption = document
+          .getElementById("caption")
+          .getBoundingClientRect();
+        const suffix = document.getElementById("name").getBoundingClientRect();
+        const initial = document
+          .getElementById("letter")
+          .getBoundingClientRect();
+        return (
+          initial.left >= caption.left - 2 &&
+          suffix.right <= caption.right + 2 &&
+          caption.left >= 0 &&
+          caption.right <= innerWidth
+        );
+      });
+      assert(fits, "Caption " + k + " at " + width + "×" + height);
+    }
     const result = await page.evaluate(() => {
       const center = (selector) => {
         const { left, right } = document

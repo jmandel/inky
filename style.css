@@ -1,10 +1,14 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("type/bricolage.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 550 800;
+}
 * {
   box-sizing: border-box;
 }
 :root {
   --fg: #201d27;
-  --accent: #ec531c;
-  --dark: #301a28;
 }
 body {
   margin: 0;
@@ -64,9 +68,8 @@ footer {
 }
 #about {
   padding-inline: 10px;
-  font-size: 24px;
-  font-weight: 880;
-  letter-spacing: -1.3px;
+  font: 800 25px/1 "Bricolage Grotesque", sans-serif;
+  letter-spacing: -0.045em;
   gap: 7px;
 }
 #about img {
@@ -117,18 +120,23 @@ main {
   line-height: 1;
   background: none;
 }
+#caption,
+#collection button {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 730;
+  font-kerning: normal;
+  font-synthesis: none;
+  text-transform: uppercase;
+}
 #letter {
-  font-size: min(16vw, 27vh);
-  color: var(--dark);
-  font-weight: 950;
-  letter-spacing: -0.06em;
-  line-height: 1.09;
-  margin-right: 0.055em;
+  font-size: min(15vw, 24vh);
+  color: var(--ink);
 }
 #name {
-  font: 800 min(3.1vw, 5.2vh) / 1.14 system-ui, sans-serif;
-  letter-spacing: -0.04em;
-  color: var(--accent);
+  font-size: min(4.5vw, 7.5vh);
+  color: var(--ink);
+  opacity: 0.9;
+  font-weight: 590;
 }
 footer {
   justify-content: center;
@@ -401,27 +409,19 @@ dd {
     margin-top: 2dvh;
   }
 }
-#letter {
-  padding-bottom: 0.05em;
-}
-/* The initial belongs to the word. Keep a common baseline even in long names. */
+/* The initial and the rest of the word share one baseline. */
 #caption.word {
   display: flex;
   align-items: baseline;
   gap: 0;
   white-space: nowrap;
-  font-size: min(9vw, 16vh, calc(39vw / var(--length)));
+  font-size: min(9vw, 16vh, calc(21vw / var(--measure)));
 }
 .word #letter {
   font-size: 1em;
-  margin-right: 0.025em;
-  letter-spacing: -0.045em;
 }
 .word #name {
-  font-size: 0.66em;
-  font-weight: 580;
-  letter-spacing: -0.035em;
-  color: color-mix(in srgb, var(--accent) 72%, var(--dark));
+  font-size: var(--small-cap);
 }
 @media (aspect-ratio > 13/10) {
   #caption.word {
@@ -433,7 +433,10 @@ dd {
   }
 }
 @media (max-aspect-ratio: 13/10) {
+  #caption {
+    align-items: baseline;
+  }
   #caption.word {
-    font-size: min(16vw, 12dvh, calc(145vw / var(--length)));
+    font-size: min(18vw, 12dvh, calc(85vw / var(--measure)));
   }
 }
