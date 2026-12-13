@@ -39,7 +39,6 @@ function paint(visible = bits) {
     document.body.style.setProperty("--dark", shades[3]);
   };
   preload.src = url;
-  $("counter").textContent = combinations.indexOf(visible) + 1 + " / 15";
   layers.forEach((btn, i) => {
     btn.style.setProperty("--ink", shades[i]);
     btn.setAttribute("aria-pressed", !!(visible & (1 << i)));
@@ -75,6 +74,7 @@ function step(direction) {
 $("prev").onclick = () => step(-1);
 $("next").onclick = () => step(1);
 $("order").onclick = () => {
+  $("panel").close();
   if (sequence) {
     update();
     return;
@@ -184,8 +184,7 @@ function showPanel(id, title) {
 }
 $("caption").onclick = $("gallery").onclick = () =>
   showPanel("collection", "All prints");
-$("about").onclick = $("hint").onclick = () =>
-  showPanel("help", "Playing Inky");
+$("about").onclick = () => showPanel("help", "Playing Inky");
 $("colors").onclick = () => showPanel("picker", "Choose inks");
 $("close").onclick = () => $("panel").close();
 $("panel").onclick = (e) => {

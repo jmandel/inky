@@ -147,13 +147,17 @@ try {
   await page.mouse.move(440, 350);
   await page.mouse.up();
   assert.equal(await mask(), "1101");
+  await page.click("#colors");
   await page.click("#order");
   assert.equal(await mask(), "1000");
   await page.click("#layers button:nth-child(3)");
   assert.equal(await mask(), "1010");
   await page.evaluate(() => document.exitFullscreen());
   for (const [width, height] of [
+    [300, 565],
     [320, 640],
+    [360, 700],
+    [393, 850],
     [390, 844],
     [820, 1024],
     [1024, 768],
@@ -161,17 +165,29 @@ try {
     [840, 395],
   ]) {
     await page.setViewportSize({ width, height });
-    assert(
-      await page.evaluate(
-        () =>
-          document.body.scrollWidth <= innerWidth &&
-          document.body.scrollHeight <= innerHeight
-      )
-    );
+    await page.waitForTimeout(100);
+    const result = await page.evaluate(() => {
+      const center = (selector) => {
+        const { left, right } = document
+          .querySelector(selector)
+          .getBoundingClientRect();
+        return Math.abs(left + right - innerWidth) < 1;
+      };
+      return (
+        document.body.scrollWidth <= innerWidth &&
+        document.body.scrollHeight <= innerHeight &&
+        center("#layers") &&
+        center("#controls") &&
+        (innerWidth > innerHeight ||
+          (center("#stage") && center("#caption"))) &&
+        !document.querySelector("#order").getClientRects().length
+      );
+    });
+    assert(result, "Layout at " + width + "×" + height);
   }
   assert.deepEqual(errors, []);
   console.log(
-    "Verified 540 distinct-per-character renders, keyboard controls, gallery, palette, fullscreen, and six viewport sizes."
+    "Verified 540 distinct-per-character renders, keyboard controls, gallery, palette, fullscreen, and ten viewport sizes."
   );
 } finally {
   server.close();

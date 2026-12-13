@@ -47,7 +47,6 @@
       </div>
     </main>
     <footer>
-      <button id="hint" title="Controls">Type a letter or number</button>
       <div id="controls">
         <button id="prev" aria-label="Previous ink combination">
           <svg viewBox="0 0 24 24"><path d="M20 12H4M11 4L3 12L11 20" /></svg>
@@ -57,9 +56,6 @@
           <svg viewBox="0 0 24 24"><path d="M4 12H20M13 4L21 12L13 20" /></svg>
         </button>
       </div>
-      <button id="order" title="Build up the print" aria-label="Print in order">
-        ▶ <span id="counter"></span>
-      </button>
     </footer>
     <dialog id="panel">
       <div class="heading">
@@ -71,6 +67,9 @@
         <div id="palettes"></div>
         <h3>Mix your own</h3>
         <div id="wells"></div>
+        <button id="order">
+          Print in order <span aria-hidden="true">▶</span>
+        </button>
         <button id="save">Download this print ↓</button>
       </div>
       <div id="help" hidden>
@@ -92,8 +91,8 @@
         </dl>
         <p>
           Inks run left to right, from the first pass to the last. Tap an ink to
-          toggle its impression. Hold it to see that pass alone. Press ▶ to
-          watch your selected inks build up.
+          toggle its impression. Hold it to see that pass alone. Choose “Print
+          in order” in the palette menu to watch your selected inks build up.
         </p>
         <p>
           Each picture uses four passes of a single block. Every cut reveals an
